@@ -1,0 +1,13 @@
+# mkslides configuration
+# Minimal config to switch the Reveal.js theme
+# See: https://github.com/MartenBE/mkslides for available options
+
+# Presentation theme
+# Common options include: black, white, serif, simple, night, moon, etc.
+# This sets the theme to "dracula" as requested.
+slides:
+  theme: dracula
+revealjs:
+  height: 1440
+  width: 2460
+  transition: fade

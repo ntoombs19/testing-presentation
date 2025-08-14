@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+        
+
+        <link rel="stylesheet" href="assets/reveal-js/dist/reveal.css" />
+
+        
+            <link rel="stylesheet" href="assets/dracula.css" />
+        
+        
+            <link rel="stylesheet" href="assets/monokai.css" />
+        
+
+        
+    </head>
+    <body>
+        <div class="reveal">
+            <div class="slides">
+                <section data-markdown
+                
+                >
+                    <!-- The markdown must be placed to the whole left to prevent indentation issues like https://github.com/MartenBE/mkslides/issues/52 -->
+                    <textarea data-template>
+# Discussing Testing Goals and Practices
+
+---
+
+## Current Release Process (Today)
+
+- PRs wait for manual QA before merge
+- Context loss increases fix cost/delay
+- Features blocked by unmerged PRs
+- Risk of bad merge conflict resolutions
+
+???
+Once a PR has been approved, it must be reviewed by QA before it can be merged into main. If QA finds bugs, the developer updates the PR which then requires another code review. After some time, a release branch is created as a snapshot of main. Problems:
+- PRs sit unmerged for weeks waiting for manual testing; if QA finds issues later, developers need to regain context which slows fixes.
+- New features depending on waiting PRs must merge those branches to continue, causing conflicts and blocking reviews until the original PR merges.
+- Testing features in isolation risks missing regressions caused in other areas.
+- Other merges into main may introduce merge conflicts; resolving them incorrectly is a common source of bugs.
+
+---
+
+## Proposed Release Process (Future)
+
+- Automated tests on each PR to main
+- Merge queue + staging deploy
+- E2E tests gate auto-merge
+- Weekly RC branch for focused QA
+
+???
+Automated test suite runs when a PR targeting main is opened and on each new commit. After approval and passing tests, the PR enters a merge queue. That triggers an automated staging deployment, then automated end-to-end tests run against staging. If they pass, the PR auto-merges; otherwise it stays unmerged and the check fails. Automation can update ClickUp task statuses to reduce context switching.
+A week prior to release, create an RC branch and deploy it to a separate staging environment. QA performs manual E2E testing on the RC environment. Any bugs found become tasks; fixes are done from the RC branch. Upon release, rename the RC to the release version and merge back to main to apply fixes.
+
+---
+
+## What Types of Tests Will Run
+
+- Smoke
+- Integration
+- Feature
+- Unit
+- End-to-end (functional)
+- Static code analysis
+
+???
+Definitions:
+- Smoke: Ensure no JavaScript errors or console logs appear on any route returning a view.
+- Integration: For apps (e.g., Kiosk 2.0) that depend on Core API structures, confirm endpoint payload/response structures; for Core, also include tests for third-party dependencies.
+- Feature: Near real-world scenarios targeting controller endpoints to cover common workflow paths.
+- Unit: Target methods not covered by feature tests or those hidden behind logic that makes feature tests infeasible.
+- End-to-end: Test core application functionality; aim to eventually replace manual functional testing so a working release can be made from main at any time.
+- Static code analysis: TypeScript type checks and Larastan rules for PHP type checking and standards adherence.
+
+---
+
+## What Won’t Be Run (For Now)
+
+- TypeScript (partial)
+- Component tests
+- Frontend unit tests
+
+???
+Our frontend stack is outdated for modern testing: Vue 2, Webpack (not Vite), and significant breaking changes in Vue Test Utils from Vue 2 to Vue 3. While possible to overcome, it would require code that we’d rewrite after upgrading. Instead, we’ll refactor new Vue 3 components to improve TypeScript usage and add Vite unit tests and vue-test-utils component tests.
+
+---
+
+## How Will We Get There: Phase 1
+
+- Enforce ≥75% PHP coverage on new/changed lines
+- Expand tests to include DB-interacting tests
+- Write plain-English scenarios for E2E
+- New deploy workflow: staging auto-deploy + E2E
+
+???
+Details:
+- Add a GitHub Actions job requiring 75% coverage for lines added in a PR. Tweak or allow exceptions as we learn.
+- Update existing test workflow to include tests interfacing with the database.
+- Create plain English test scenarios for automated E2E tests.
+- Set up a new deployment process: a GitHub workflow triggers automatic deployments to staging; then E2E tests run.
+
+---
+
+## Phase 2
+
+- Add automated smoke tests
+- Create Testing & Refactoring backlog tasks
+
+???
+If needed, move smoke tests from Phase 1 to Phase 2 depending on initial error counts. Review the Core codebase to create Testing & Refactoring tasks, to be picked up in day-to-day work.
+
+---
+
+## Thank You
+
+- Questions?
+- Next steps: adopt the proposed workflows
+
+???:
+This slide deck abstracts details into notes to keep slides concise for presentation; refer to notes during delivery.
+                    </textarea>
+                </section>
+            </div>
+        </div>
+        <script src="assets/reveal-js/dist/reveal.js"></script>
+        <script src="assets/reveal-js/plugin/highlight/highlight.js"></script>
+        <script src="assets/reveal-js/plugin/markdown/markdown.js"></script>
+        <script src="assets/reveal-js/plugin/math/math.js"></script>
+        <script src="assets/reveal-js/plugin/notes/notes.js"></script>
+        <script src="assets/reveal-js/plugin/search/search.js"></script>
+        <script src="assets/reveal-js/plugin/zoom/zoom.js"></script>
+
+        
+
+        <script>
+            Reveal.initialize({
+                
+                    
+                        history: true,
+                    
+                        slideNumber: "c/t",
+                    
+                
+                plugins: [
+                    RevealMarkdown, // Must come before the other plugins so they can hook into the generated HTML.
+                    RevealHighlight,
+                    RevealMath.KaTeX,
+                    RevealNotes,
+                    RevealSearch,
+                    RevealZoom,
+
+                    
+                ],
+            });
+        </script>
+    </body>
+</html>
